@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TOEIC Duo 900</title>
+<style>
+:root{--bg:#eef2fb;--card:#fff;--ink:#17214a;--mut:#5b6486;--line:#cfd6ec;--pri:#3446d4;--on:#fff;--hi:#ffd84d;--ok:#13795b;--ko:#c2334d;color-scheme:light}
+[data-theme=dark]{--bg:#10152e;--card:#1a2142;--ink:#eef0ff;--mut:#a6aed0;--line:#333d6b;--pri:#8f9cff;--on:#10152e;--ok:#5bd1a8;--ko:#ff8298;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Trebuchet MS",Verdana,sans-serif}
+header,main,nav{max-width:640px;margin:auto;padding:10px 14px}header{display:flex;gap:12px;flex-wrap:wrap;font-weight:700}nav{display:flex;gap:6px;flex-wrap:wrap}
+button,select,.btn{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-bottom-width:4px;border-radius:12px;padding:9px 13px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--hi)}button:disabled{cursor:default;opacity:.65}
+.pri{background:var(--pri);color:var(--on);border-color:var(--pri);font-weight:700}
+.card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.opt{display:block;width:100%;text-align:left;margin:8px 0}.good{border-color:var(--ok)!important;color:var(--ok);opacity:1!important;font-weight:700}.bad{border-color:var(--ko)!important;color:var(--ko)}
+.path{display:flex;flex-direction:column;align-items:center;gap:8px}.node{width:min(75%,330px);border-radius:40px}.path>:nth-child(3n+2){transform:translateX(12%)}.path>:nth-child(3n){transform:translateX(-12%)}
+h2{margin:20px 0 6px}.mut{color:var(--mut);font-size:.9em}.bar{height:10px;background:var(--line);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--hi)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}mark{background:var(--hi);color:#17214a;padding:0 4px}
+.days{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.days span{border:2px solid var(--line);border-radius:8px;text-align:center;padding:6px}.days .on{background:var(--hi);color:#17214a}
+</style></head><body>
+<header id="hud"></header><nav id="nav"></nav><main id="app"></main><input type="file" id="file" accept=".json" hidden>
+<script>
+"use strict";
+// Item : type|énoncé|bonne;fausse;...|explication (o : phrase à reconstruire ; l : audio|question|choix|explication)
+const L=(t,r,q)=>({t,r,q:q.trim().split("\n")});
+const BASE=[
+{id:1,t:"Word Families",lessons:[
+L("Noms","Après un article ou un adjectif, on attend un nom.|-tion, -ment, -ness, -ity, -ance|We need your approval.|« approve » est un verbe, pas un nom.",`
+m|The manager gave her ___ to the budget.|approval;approve;approving;approved|Après « her », il faut un nom : approval.
+m|___ in the workshop is mandatory for new staff.|Participation;Participate;Participated;Participative|Le sujet de « is » est un nom.
+h|Pourquoi est-ce faux ? « We received many informations. »|Information est indénombrable;Le temps est faux;Many devrait suivre le nom;Received est un faux ami|On dit « much information » ou « a lot of information ».
+o|Reconstruisez la phrase.|The success of the launch exceeded our expectations|Success (nom), succeed (verbe), successful (adjectif).`),
+L("Adjectifs et adverbes","L'adjectif qualifie un nom ; l'adverbe un verbe, un adjectif ou un autre adverbe.|-ive, -able, -al / -ly|Sales rose sharply.|friendly, costly et timely sont des adjectifs.",`
+m|Sales have increased ___ this quarter.|significantly;significant;significance;signify|Un adverbe modifie le verbe.
+m|The new software is ___ efficient.|highly;high;height;higher|« highly » = extrêmement ; il modifie l'adjectif.
+m|Please review the ___ report before Friday.|financial;finance;financially;finances|Adjectif devant le nom.
+l|The revised schedule is now available online.|What is available?|A new schedule;A refund;An online course;A job offer|Revised schedule = emploi du temps mis à jour.`),
+L("Paires piégeuses","Deux dérivés d'une même racine peuvent avoir des sens opposés.|-ful/-less, -ive/-ate, -ing/-ed|She is a considerate colleague.|considerable = important ; considerate = attentionné.",`
+m|The project required a ___ amount of time.|considerable;considerate;considering;consideration|Quantité importante : considerable.
+m|Employees were ___ about the new policy.|enthusiastic;enthusiasm;enthusiastically;enthuse|Après « were », adjectif attribut.
+h|Pourquoi est-ce faux ? « The seminar was very interested. »|Il faut interesting;Very est interdit;Seminar est indénombrable;Was devrait être were|-ing : provoque l'intérêt ; -ed : le ressent.
+m|Our ___ will visit the plant to inspect it.|representative;representation;represent;representing|Une personne : representative.`)]},
+{id:2,t:"Temps et pièges",lessons:[
+L("Present perfect ou prétérit","Date passée terminée : prétérit. Lien avec le présent : present perfect.|since, for, yet, already / ago, last, in 2024|I have worked here since May.|Jamais de present perfect avec « yesterday ».",`
+m|Ms. Ito ___ for the firm since 2019.|has worked;works;worked;is working|« since » impose le present perfect.
+m|The shipment ___ yesterday.|arrived;has arrived;arrives;had been arriving|« yesterday » : prétérit.
+h|Pourquoi est-ce faux ? « I work here since two years. »|Il faut have worked ... for;Here est mal placé;Years est indénombrable;Work est un faux ami|Durée : for + present perfect.
+o|Reconstruisez la phrase.|We have not received your payment yet|« yet » en fin de phrase négative.`),
+L("Futur et subordonnées","Après when, as soon as, until, if : présent, jamais will.|as soon as, once, before, unless|I will call when he arrives.|« when he will arrive » est faux.",`
+m|We will start as soon as the client ___.|arrives;will arrive;arrived;arriving|Présent après « as soon as ».
+m|By next June, we ___ the new office.|will have opened;open;have opened;opened|« By + futur » : futur antérieur.
+m|The store will remain closed until repairs ___ complete.|are;will be;were;being|Présent après « until ».
+l|The flight to Osaka has been delayed until four thirty.|When should the flight leave?|At 4:30;At 4:13;At 3:40;At 5:30|Thirty et thirteen se distinguent par l'accent tonique.`),
+L("Accord sujet-verbe","Le verbe s'accorde avec le noyau du sujet, pas le nom le plus proche.|each, every, one of, the number of|The list of items is long.|a number of = pluriel ; the number of = singulier.",`
+m|The list of approved vendors ___ updated monthly.|is;are;were;have been|Noyau : list.
+m|Each of the applicants ___ a résumé.|has submitted;have submitted;submit;are submitting|« Each » est singulier.
+m|A number of employees ___ requested training.|have;has;is;was|« A number of » + pluriel.
+h|Pourquoi est-ce faux ? « The number of visitors are rising. »|Le verbe doit être au singulier;Visitors doit être au singulier;Rising doit être raising;The doit être A|Noyau : the number.`)]},
+{id:3,t:"Connecteurs et logique",lessons:[
+L("Conjonction ou préposition","Conjonction + sujet + verbe ; préposition + nom ou V-ing.|although/despite, because/because of, while/during|Despite the rain, we went.|Jamais « despite of ».",`
+m|___ the heavy traffic, he arrived on time.|Despite;Although;Even though;However|Suivi d'un nom : préposition.
+m|___ the budget was limited, the event succeeded.|Although;Despite;In spite of;Due to|Suivi d'une proposition : conjonction.
+m|The road is closed ___ construction work.|due to;because;since;so that|Devant un nom : due to.
+m|Please silence phones ___ the presentation.|during;while;for;meanwhile|during + nom ; while + proposition.`),
+L("Liens logiques","Identifiez la relation : opposition, cause, conséquence ou condition.|however, therefore, moreover, unless|It rained; therefore, we stayed.|unless signifie « sauf si » : pas de double négation.",`
+m|Prices rose; ___, demand stayed strong.|however;therefore;because;unless|Opposition.
+m|Orders cannot ship ___ payment is received.|unless;if;so;despite|Sauf si le paiement est reçu.
+m|The venue is large; ___, it has free parking.|moreover;otherwise;whereas;instead|Ajout d'un avantage.
+o|Reconstruisez la phrase.|Submit the form by Monday otherwise your request will be delayed|otherwise = sinon.`),
+L("Part 6 en contexte","Lisez la phrase avant et après le blanc.|pronoms, dates, connecteurs|Thank you. We look forward to it.|Une réponse grammaticale peut être illogique.",`
+m|« Our office will move on May 2. ___, please send mail to the new address. »|From that date;Nevertheless;For instance;Until then|La consigne s'applique à partir du déménagement.
+m|« The elevator is being repaired. We apologize for any ___. »|inconvenience;convenience;invoice;preference|Formule fixe : sorry for any inconvenience.
+m|« Your subscription expires soon. ___ now to keep your access. »|Renew;Cancel;Return;Refund|Garder l'accès : renouveler.
+l|Due to maintenance, the parking garage will be closed this weekend. Please use the north lot.|Where should people park?|In the north lot;In the garage;On the street;At the station|La solution suit souvent « please ».`)]},
+{id:4,t:"Passif et modaux",lessons:[
+L("Voix passive","be + participe passé ; le sujet subit l'action.|by, absence de complément d'objet|The bill was paid.|happen, arrive, rise n'ont pas de passif.",`
+m|All invoices must ___ by the 5th.|be paid;pay;paid;be paying|Modal + be + participe passé.
+m|The new bridge ___ next year.|will be built;will build;is building;has built|Le pont subit l'action.
+h|Pourquoi est-ce faux ? « The accident was happened at noon. »|Happen n'a pas de passif;At doit être in;Accident est indénombrable;Noon prend un article|Dites « The accident happened ».
+o|Reconstruisez la phrase.|The meeting room is being cleaned now|Passif continu : is being + participe.`),
+L("Modaux","Un modal est suivi de la base verbale, sans to.|must, should, might, would rather|You should apply early.|must not = interdit ; don't have to = pas obligé.",`
+m|Visitors ___ wear a badge; it is required.|must;might;would;could|Obligation.
+m|Attendance is optional: you ___ come.|don't have to;must not;cannot;should not|Absence d'obligation.
+m|You had better ___ your reservation today.|confirm;to confirm;confirming;confirmed|had better + base verbale.
+m|The package should ___ by now.|have arrived;arrived;has arrived;to arrive|should have + participe : attente au passé.`),
+L("Part 7 lecture rapide","Lisez la question d'abord, puis cherchez les synonymes.|purpose, NOT, most likely|free of charge = complimentary|Un mot répété du texte est souvent un distracteur.",`
+m|« Memo: The cafeteria will close Friday for painting. » What is the purpose?|To announce a closure;To hire a painter;To present a menu;To move a meeting|close = closure.
+m|« Members receive complimentary delivery. » What do members get?|Free shipping;A discount card;A compliment;Faster refunds|complimentary = gratuit.
+m|« Ms. Diaz will fill in for Mr. Roy, who is on leave. » What will Ms. Diaz do?|Replace a colleague;Complete a form;Leave the company;Hire Mr. Roy|fill in for = remplacer.
+m|« Tickets are nonrefundable but may be exchanged up to 48 hours ahead. » What is allowed?|Changing a ticket early;Getting money back;Exchanging at the door;Buying 48 tickets|Échange oui, remboursement non.`)]}];
+const NEXT=["Business Vocab","Part 6 avancé","Part 7 avancé","Boss Final 900+"],LV=["Nouveau","Bronze","Argent","Or","Légendaire"];
+const KEY="toeicduo",$=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const day=(d=new Date)=>Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5);
+let S={xp:{},goal:50,hearts:5,hd:0,free:false,snd:true,theme:"light",lv:{},sr:{},ok:0,n:0,start:day(),check:{},packs:[]},saveOK=true,tab="path",ses=null;
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){saveOK=false}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){saveOK=false}};
+function units(){const m=new Map(BASE.map(u=>[u.id,u]));NEXT.forEach((t,i)=>m.set(i+5,{id:i+5,t,lessons:[]}));S.packs.forEach(u=>m.set(u.id,u));return[...m.values()].sort((a,b)=>a.id-b.id)}
+function item(id){const[u,l,q]=id.split(".").map(Number),U=units().find(x=>x.id===u),s=U&&U.lessons[l]&&U.lessons[l].q[q];return s?{id,s,r:U.lessons[l].r}:null}
+const due=()=>Object.keys(S.sr).filter(k=>S.sr[k].d<=day()&&item(k));
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function streak(){let d=day(),n=0;if(!S.xp[d])d--;while(S.xp[d]){n++;d--}return n}
+function score(){const us=units(),all=us.flatMap(u=>u.lessons.map((_,i)=>S.lv[u.id+"."+i]||0)),m=all.reduce((a,b)=>a+b,0)/(Math.max(all.length,24)*4),acc=S.ok/(S.n+20);return Math.round((250+740*acc*(.4+.6*m))/5)*5}
+function beep(ok){if(!S.snd)return;try{const a=beep.a||(beep.a=new AudioContext),o=a.createOscillator(),g=a.createGain();o.frequency.value=ok?880:180;g.gain.value=.08;o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+.15)}catch(e){S.snd=false}}
+function say(t){if(!window.speechSynthesis)return alert("Synthèse vocale indisponible : révélez la transcription.");speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.95;speechSynthesis.speak(u)}
+function hud(){if(S.hd!==day()){S.hd=day();S.hearts=5}document.documentElement.dataset.theme=S.theme;
+$("#hud").innerHTML=`<span>🔥 ${streak()} j</span><span>⚡ ${S.xp[day()]||0}/${S.goal} XP</span><span>❤️ ${S.free?"∞":S.hearts}</span><span>🎯 ≈ ${score()}/990</span>`;
+$("#nav").innerHTML=[["path","Parcours"],["hub",`Révision (${due().length})`],["guide","Guide"],["sprint","Sprint 30 j"],["set","Réglages"]].map(([k,n])=>`<button data-a="tab" data-v="${k}" class="${tab===k?"pri":""}">${n}</button>`).join("")}
+const btn=(a,t,v="",c="")=>`<button data-a="${a}" data-v="${esc(v)}" class="${c}">${t}</button>`;
+const rule=r=>{const[a,b,c,d]=r.split("|").map(esc);return`<p><b>${a}</b></p><p>Repère : <mark>${b}</mark></p><p>✅ ${c}</p><p>⚠️ ${d}</p>`};
+function view(){ses=null;hud();let h="";
+if(tab==="path")h=units().map(u=>{const tot=u.lessons.length*4,got=u.lessons.reduce((a,_,i)=>a+(S.lv[u.id+"."+i]||0),0),prev=units().find(x=>x.id===u.id-1),open=!prev||!prev.lessons.length||prev.lessons.every((_,i)=>S.lv[prev.id+"."+i])||S.free;
+return`<h2>${u.id}. ${esc(u.t)}</h2><div class="bar"><i style="width:${tot?got/tot*100:0}%"></i></div><div class="path">${u.lessons.map((l,i)=>`<button class="node" data-a="intro" data-v="${u.id}.${i}" ${open?"":"disabled"}>${open?"⭐":"🔒"} ${esc(l.t)}<br><span class="mut">${LV[S.lv[u.id+"."+i]||0]}</span></button>`).join("")||'<p class="mut">Unité à importer (Réglages).</p>'}</div>`}).join("");
+if(tab==="hub")h=`<div class="card"><p>${due().length} question(s) à revoir aujourd'hui. Cet entraînement ne coûte aucune vie.</p><div class="row">${btn("review","Revoir mes erreurs","","pri")}${btn("cards","Flashcards")}</div></div>`;
+if(tab==="guide")h=units().flatMap(u=>u.lessons.map(l=>`<details class="card"><summary>${esc(l.t)}</summary>${rule(l.r)}</details>`)).join("")+[["Gérondif / infinitif","enjoy, avoid, consider + V-ing ; decide, plan, agree + to. « look forward to » + V-ing."],["Prépositions","at 5 p.m., on Monday, in May ; by = au plus tard, until = jusqu'à."],["Comparatifs et relatifs","much/far + comparatif ; who (personne), which (chose), whose (possession)."],["Subjonctif et conditionnels","We recommend that he be present. If + prétérit, would ; if + past perfect, would have."],["Confusions classiques","rise (intransitif) / raise ; affect (verbe) / effect (nom) ; actually = en réalité."]].map(([t,x])=>`<details class="card"><summary>${t}</summary><p>${x}</p></details>`).join("");
+if(tab==="sprint"){const n=day()-S.start,c=S.check[day()]||[];h=`<div class="card"><p><b>Jour ${Math.min(n+1,30)} sur 30</b></p>${["Une nouvelle leçon","Toutes les révisions dues","Une écoute à voix haute répétée"].map((t,i)=>`<p><label><input type="checkbox" data-a="chk" data-v="${i}" ${c[i]?"checked":""}> ${t}</label></p>`).join("")}<div class="days">${[...Array(30)].map((_,i)=>`<span class="${(S.xp[S.start+i]||0)>=S.goal?"on":""}">${i+1}</span>`).join("")}</div><p class="mut">Une case s'allume quand l'objectif XP du jour est atteint. Le score affiché est indicatif : validez-le avec des tests blancs officiels complets.</p></div>`}
+if(tab==="set")h=`<div class="card"><p>Objectif quotidien</p><div class="row">${[20,50,100].map(g=>btn("goal",g+" XP",g,S.goal===g?"pri":"")).join("")}</div><div class="row">${btn("free",S.free?"Sans vies : activé":"Sans vies : désactivé")}${btn("theme","Thème clair / sombre")}${btn("snd",S.snd?"Son : activé":"Son : coupé")}</div><div class="row">${btn("exp","Exporter la sauvegarde")}${btn("imp","Importer un fichier JSON")}${btn("reset","Effacer ma progression")}</div>${saveOK?"":"<p>Sauvegarde locale bloquée ici : ouvrez le fichier dans votre navigateur ou exportez.</p>"}</div>`;
+$("#app").innerHTML=h}
+function start(ids,key){if(!ids.length)return alert("Rien à réviser pour le moment.");ses={ids,key,i:0,good:0,total:ids.length};ask()}
+function ask(){hud();const x=item(ses.ids[ses.i]),p=x.s.split("|"),t=p[0];let text=p[1],ch=p[2],ex=p[3];if(t==="l"){text=p[2];ch=p[3];ex=p[4]}
+const c=ses.cur={x,t,ex,done:false,pick:[],ans:t==="o"?ch:ch.split(";")[0],audio:p[1]};c.opts=shuf(t==="o"?ch.split(" "):ch.split(";"));
+let h=`<div class="bar"><i style="width:${ses.i/ses.ids.length*100}%"></i></div><p class="mut">${{m:"Choisissez (touches 1 à 4)",h:"Chasse au piège",o:"Touchez les mots dans l'ordre",l:"Écoute"}[t]||"Question"}</p>`;
+if(t==="l")h+=`<div class="row">${btn("say","🔊 Écouter","","pri")}</div><details><summary>Révéler la transcription</summary><p>${esc(c.audio)}</p></details>`;
+h+=`<h3>${esc(text)}</h3>`;
+h+=t==="o"?`<div class="card" id="out"></div><div class="row">${c.opts.map((w,i)=>btn("tok",esc(w),i)).join("")}</div><div class="row">${btn("undo","Effacer")}${btn("check","Vérifier","","pri")}</div>`:c.opts.map((o,i)=>btn("ans",`${i+1}. ${esc(o)}`,i,"opt")).join("");
+$("#app").innerHTML=h+`<div id="fb" aria-live="polite"></div>${btn("quit","Quitter")}`}
+function answer(ok){const c=ses.cur;c.done=true;S.n++;const r=S.sr[c.x.id];
+if(ok){S.ok++;ses.good++;S.xp[day()]=(S.xp[day()]||0)+10;if(r&&r.d<=day()){r.i=r.i?Math.round(r.i*r.e):1;r.e=Math.min(2.8,r.e+.1);r.d=day()+r.i}}
+else{S.sr[c.x.id]={i:0,e:Math.max(1.3,(r?r.e:2.5)-.2),d:day()};if(ses.key&&!S.free)S.hearts=Math.max(0,S.hearts-1);if(!ses.ids.slice(ses.i+1).includes(c.x.id)&&ses.ids.length<ses.total*2)ses.ids.push(c.x.id)}
+save();beep(ok);hud();document.querySelectorAll("[data-a=ans],[data-a=tok],[data-a=check],[data-a=undo]").forEach(b=>{b.disabled=true;if(b.dataset.a==="ans"&&c.opts[b.dataset.v]===c.ans)b.classList.add("good")});
+$("#fb").innerHTML=`<div class="card ${ok?"good":"bad"}"><b>${ok?"Correct, +10 XP":"Réponse : "+esc(c.ans)}</b><p>${esc(c.ex)}</p>${btn("next","Continuer","","pri")}</div>`}
+function next(){if(ses.key&&!S.free&&!S.hearts){$("#app").innerHTML=`<div class="card"><p>Plus de vies aujourd'hui. La révision reste libre, ou activez « Sans vies » dans Réglages.</p>${btn("quit","Retour")}</div>`;return}
+if(++ses.i<ses.ids.length)return ask();
+const rate=Math.min(1,ses.good/ses.ids.length);let msg="Révision terminée.";
+if(ses.key){const l=S.lv[ses.key]||0,need=l>=3?1:.7;if(rate>=need){S.lv[ses.key]=Math.min(4,l+1);msg="Niveau atteint : "+LV[S.lv[ses.key]]}else msg=`Il faut ${need*100} % de réussite pour monter de niveau.`}
+save();hud();$("#app").innerHTML=`<div class="card"><h2>${msg}</h2><p>${ses.good} bonnes réponses sur ${ses.ids.length}.</p>${btn("quit","Continuer","","pri")}</div>`}
+function cards(i,back){const all=units().flatMap(u=>u.lessons);const l=all[i%all.length],p=l.r.split("|");ses=null;$("#app").innerHTML=`<div class="card">${back?rule(l.r):`<h2>${esc(l.t)}</h2><p>Énoncez la règle, le piège et un exemple avant de retourner.</p><p class="mut">Repère : ${esc(p[1])}</p>`}</div><div class="row">${back?btn("card","Suivante",i+1,"pri"):btn("flip","Retourner",i,"pri")}${btn("quit","Terminer")}</div>`}
+function merge(d){if(d.save){Object.assign(S,d.save);return}
+if(!Array.isArray(d.units)||!d.units.every(u=>Number.isInteger(u.id)&&typeof u.t==="string"&&Array.isArray(u.lessons)&&u.lessons.every(l=>typeof l.t==="string"&&typeof l.r==="string"&&Array.isArray(l.q)&&l.q.every(q=>typeof q==="string"&&q.split("|").length===(q[0]==="l"?5:4)))))throw Error("format");
+d.units.forEach(u=>{S.packs=S.packs.filter(x=>x.id!==u.id);S.packs.push(u)})}
+const A={tab:v=>{tab=v;view()},quit:view,next,
+intro:v=>{const[u,i]=v.split(".").map(Number),l=units().find(x=>x.id===u).lessons[i];$("#app").innerHTML=`<div class="card"><h2>Règle en 30 secondes</h2>${rule(l.r)}</div><div class="row">${btn("go","Commencer",v,"pri")}${btn("quit","Retour")}</div>`},
+go:v=>{if(!S.free&&!S.hearts)return alert("Plus de vies : révisez ou activez « Sans vies ».");const[u,i]=v.split(".").map(Number),ids=units().find(x=>x.id===u).lessons[i].q.map((_,k)=>v+"."+k);start([...shuf(due().filter(k=>!ids.includes(k))).slice(0,3),...shuf(ids)],v)},
+review:()=>start(shuf(due()).slice(0,15),null),cards:()=>cards(0),card:v=>cards(+v),flip:v=>cards(+v,true),
+ans:v=>{const c=ses.cur;if(c.done||c.opts[v]===undefined)return;const ok=c.opts[v]===c.ans;if(!ok)$(`[data-a=ans][data-v="${v}"]`).classList.add("bad");answer(ok)},
+tok:(v,b)=>{ses.cur.pick.push(ses.cur.opts[v]);b.disabled=true;$("#out").textContent=ses.cur.pick.join(" ")},
+undo:()=>{ses.cur.pick=[];$("#out").textContent="";document.querySelectorAll("[data-a=tok]").forEach(b=>b.disabled=false)},
+check:()=>{if(ses.cur.pick.length)answer(ses.cur.pick.join(" ")===ses.cur.ans)},say:()=>say(ses.cur.audio),
+goal:v=>{S.goal=+v;save();view()},free:()=>{S.free=!S.free;save();view()},snd:()=>{S.snd=!S.snd;save();view()},theme:()=>{S.theme=S.theme==="dark"?"light":"dark";save();view()},
+exp:()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({save:S})],{type:"application/json"}));a.download="toeic-duo-sauvegarde.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)},
+imp:()=>$("#file").click(),reset:()=>{if(confirm("Effacer toute la progression et les packs ?")){try{localStorage.removeItem(KEY)}catch(e){saveOK=false}location.reload()}}};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;if(b.dataset.a==="chk"){const c=S.check[day()]||(S.check[day()]=[]);c[b.dataset.v]=b.checked;save();return}A[b.dataset.a](b.dataset.v,b)});
+document.addEventListener("keydown",e=>{if(ses&&ses.cur&&!ses.cur.done&&ses.cur.t!=="o"&&/^[1-4]$/.test(e.key))A.ans(e.key-1)});
+$("#file").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{merge(JSON.parse(await f.text()));save();view();alert("Import réussi.")}catch(err){alert("Fichier refusé : JSON ou format de pack invalide.")}e.target.value=""};
+view();
+</script></body></html>
